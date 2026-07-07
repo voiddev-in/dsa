@@ -278,7 +278,7 @@
   <div class="layout-container">
     <div class="layout-main">
       <main class="content-area">
-        
+
         <article class="topic-article" id="topic-prefix-sum">
 
           <!-- Sub-topic 2: Prefix Sum + Hash Map -->
@@ -296,7 +296,7 @@
 
             <div class="content-body">
               <div class="section-divider"></div>
-              
+
               <h2 id="the-aha-moment">The "Aha!" Moment</h2>
               <p>
                 Imagine you want to find a continuous subarray that adds up to exactly <code>k</code>. The brute force way is checking every single starting and ending point, which takes <code>O(N²)</code> time. But we can do better.
@@ -304,27 +304,27 @@
               <p>
                 We already know that the sum of a subarray from index <code>i</code> to index <code>j</code> is just the difference between two prefix sums:
               </p>
-              
+
               <div class="code-block">
                 <pre><code>sum(i, j) = prefix[j] - prefix[i-1]</code></pre>
               </div>
-              
+
               <p>
                 If we want this subarray sum to equal <code>k</code>, we can set up an equation:
               </p>
-              
+
               <div class="code-block">
                 <pre><code>prefix[j] - prefix[i-1] = k</code></pre>
               </div>
-              
+
               <p>
                 Let's rearrange that to see what we're actually looking for:
               </p>
-              
+
               <div class="code-block">
                 <pre><code>prefix[i-1] = prefix[j] - k</code></pre>
               </div>
-              
+
               <p>
                 <strong>This equation is everything.</strong> It tells us: as we iterate through our array calculating the current running sum (<code>prefix[j]</code>), we just need to know, <em>"Have I ever seen a prefix sum equal to <code>current_sum - k</code> in the past?"</em>
               </p>
@@ -333,7 +333,7 @@
               <p>
                 To answer "have I seen this sum before?" instantly, we use a Hash Map. We will store every prefix sum we encounter as a key, and how many times we've seen it as the value.
               </p>
-              
+
               <div class="callout tip">
                 <div class="callout-title">Crucial Initialization</div>
                 <p>
@@ -357,22 +357,22 @@
     count = 0
     current_sum = 0
     # map to store: {prefix_sum: frequency}
-    prefix_map = {0: 1} 
-    
+    prefix_map = {0: 1}
+
     for num in nums:
         current_sum += num
-        
+
         # Check if (current_sum - k) exists in map
         target = current_sum - k
         if target in prefix_map:
             count += prefix_map[target]
-            
+
         # Add the current prefix sum to the map for future lookups
         prefix_map[current_sum] = prefix_map.get(current_sum, 0) + 1
-        
+
     return count</code></pre>
               </div>
-              
+
               <p>
                 By keeping a running tally and looking backward using our map, we turned an <code>O(N²)</code> nightmare into a smooth <code>O(N)</code> stroll.
               </p>
@@ -381,7 +381,7 @@
               <div class="section-divider"></div>
               <h2 id="hash-map-problems">Practice Problems: Level 2</h2>
               <div class="practice-problems-grid" style="margin-top: 0;">
-                
+
                 <!-- Level 2 -->
                 <div class="level-section" style="margin-bottom: 0;">
                   <div class="problem-level-header">
@@ -389,10 +389,10 @@
                     <h4>Level 2 - Prefix Sum + Hash Map</h4>
                   </div>
                   <p class="level-goal">Goal: Master target sum lookups using hash maps to optimize to O(N).</p>
-                  
+
                   <div class="problem-item">
                     <div class="problem-item-title">
-                      <span class="problem-item-name">Subarray Sum Equals K ⭐⭐⭐⭐⭐</span>
+                      <span class="problem-item-name">Subarray Sum Equals K</span>
                       <span class="diff-pill medium">Medium</span>
                     </div>
                     <div class="problem-item-links">
