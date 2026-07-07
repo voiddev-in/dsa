@@ -285,7 +285,7 @@
           <div class="subtopic-page" id="page-prefix-sum-with-hashmap">
             <h1 class="topic-title">Prefix Sum + Hash Map</h1>
             <div class="meta-row">
-              <span class="meta-item">Upcoming</span>
+              <span class="meta-item">Concept</span>
               <span class="meta-sep">·</span>
               <span class="difficulty-pill medium">Medium</span>
             </div>
@@ -296,17 +296,137 @@
 
             <div class="content-body">
               <div class="section-divider"></div>
+              
+              <h2 id="the-aha-moment">The "Aha!" Moment</h2>
               <p>
-                Combine prefix sums with a hash map to search for target sums in linear time. The key is to track prefix sums seen so far, checking if the current prefix sum minus target <code>k</code> has already occurred.
+                Imagine you want to find a continuous subarray that adds up to exactly <code>k</code>. The brute force way is checking every single starting and ending point, which takes <code>O(N²)</code> time. But we can do better.
               </p>
-              <div class="callout note">
-                <div class="callout-title">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.15rem;"><rect width="8" height="8" x="3" y="3" rx="2"/><rect width="8" height="8" x="13" y="3" rx="2"/><rect width="8" height="8" x="3" y="13" rx="2"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg>
-                  Active Learning &amp; Documentation
-                </div>
+              <p>
+                We already know that the sum of a subarray from index <code>i</code> to index <code>j</code> is just the difference between two prefix sums:
+              </p>
+              
+              <div class="code-block">
+                <pre><code>sum(i, j) = prefix[j] - prefix[i-1]</code></pre>
+              </div>
+              
+              <p>
+                If we want this subarray sum to equal <code>k</code>, we can set up an equation:
+              </p>
+              
+              <div class="code-block">
+                <pre><code>prefix[j] - prefix[i-1] = k</code></pre>
+              </div>
+              
+              <p>
+                Let's rearrange that to see what we're actually looking for:
+              </p>
+              
+              <div class="code-block">
+                <pre><code>prefix[i-1] = prefix[j] - k</code></pre>
+              </div>
+              
+              <p>
+                <strong>This equation is everything.</strong> It tells us: as we iterate through our array calculating the current running sum (<code>prefix[j]</code>), we just need to know, <em>"Have I ever seen a prefix sum equal to <code>current_sum - k</code> in the past?"</em>
+              </p>
+
+              <h2 id="why-a-hash-map">Enter the Hash Map</h2>
+              <p>
+                To answer "have I seen this sum before?" instantly, we use a Hash Map. We will store every prefix sum we encounter as a key, and how many times we've seen it as the value.
+              </p>
+              
+              <div class="callout tip">
+                <div class="callout-title">Crucial Initialization</div>
                 <p>
-                  Work-in-progress: I am actively studying and documenting the Prefix Sum + Hash Map pattern. The guide will be published once complete.
+                  Always initialize your hash map with <code>{0: 1}</code> (meaning we've seen the prefix sum of <code>0</code> one time). This handles the edge case where a valid subarray starts from the very beginning of the array!
                 </p>
+              </div>
+
+              <h2 id="the-pattern-in-action">The Pattern in Action</h2>
+              <p>
+                Let's look at the classic "Subarray Sum Equals K" problem. Here is how you would implement it:
+              </p>
+
+              <div class="code-block">
+                <div class="code-block-header">
+                  <span class="code-block-lang">Python</span>
+                  <button class="copy-btn" onclick="copyCode(this)">
+                    <span class="copy-icon">⧉</span> Copy
+                  </button>
+                </div>
+                <pre><code>def subarraySum(nums, k):
+    count = 0
+    current_sum = 0
+    # map to store: {prefix_sum: frequency}
+    prefix_map = {0: 1} 
+    
+    for num in nums:
+        current_sum += num
+        
+        # Check if (current_sum - k) exists in map
+        target = current_sum - k
+        if target in prefix_map:
+            count += prefix_map[target]
+            
+        # Add the current prefix sum to the map for future lookups
+        prefix_map[current_sum] = prefix_map.get(current_sum, 0) + 1
+        
+    return count</code></pre>
+              </div>
+              
+              <p>
+                By keeping a running tally and looking backward using our map, we turned an <code>O(N²)</code> nightmare into a smooth <code>O(N)</code> stroll.
+              </p>
+
+              <!-- Section Divider & Problems -->
+              <div class="section-divider"></div>
+              <h2 id="hash-map-problems">Practice Problems: Level 2</h2>
+              <div class="practice-problems-grid" style="margin-top: 0;">
+                
+                <!-- Level 2 -->
+                <div class="level-section" style="margin-bottom: 0;">
+                  <div class="problem-level-header">
+                    <span class="level-indicator medium"></span>
+                    <h4>Level 2 - Prefix Sum + Hash Map</h4>
+                  </div>
+                  <p class="level-goal">Goal: Master target sum lookups using hash maps to optimize to O(N).</p>
+                  
+                  <div class="problem-item">
+                    <div class="problem-item-title">
+                      <span class="problem-item-name">Subarray Sum Equals K ⭐⭐⭐⭐⭐</span>
+                      <span class="diff-pill medium">Medium</span>
+                    </div>
+                    <div class="problem-item-links">
+                      <a href="https://leetcode.com/problems/subarray-sum-equals-k/" target="_blank">LeetCode</a>
+                      <span class="link-sep">·</span>
+                      <a href="https://leetx.voiddev.in/problemsExplained/560SubarraySumEqualsK.html" target="_blank">Explanation</a>
+                    </div>
+                  </div>
+
+                  <div class="problem-item">
+                    <div class="problem-item-title">
+                      <span class="problem-item-name">Continuous Subarray Sum</span>
+                      <span class="diff-pill medium">Medium</span>
+                    </div>
+                    <div class="problem-item-links">
+                      <a href="https://leetcode.com/problems/continuous-subarray-sum/" target="_blank">LeetCode</a>
+                      <span class="link-sep">·</span>
+                      <a href="https://leetx.voiddev.in/problemsExplained/523ContinuousSubarraySum.html" target="_blank">Explanation</a>
+                    </div>
+                  </div>
+
+                  <div class="problem-item">
+                    <div class="problem-item-title">
+                      <span class="problem-item-name">Binary Subarrays With Sum</span>
+                      <span class="diff-pill medium">Medium</span>
+                    </div>
+                    <div class="problem-item-links">
+                      <a href="https://leetcode.com/problems/binary-subarrays-with-sum/" target="_blank">LeetCode</a>
+                      <span class="link-sep">·</span>
+                      <a href="https://leetx.voiddev.in/problemsExplained/930BinarySubarraysWithSum.html" target="_blank">Explanation</a>
+                    </div>
+                  </div>
+
+                </div>
               </div>
             </div>
 
